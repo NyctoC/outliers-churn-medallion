@@ -282,6 +282,8 @@ datos.mostrar_sql(lista)
 
 filas = evento_tabla.selection.rows if evento_tabla and evento_tabla.selection else []
 if filas:
-    st.session_state["sim_cliente"] = int(tabla.iloc[filas[0]]["customer_id"])
+    elegido = int(tabla.iloc[filas[0]]["customer_id"])
+    # Las dos claves: "sim_cliente" (el campo de la ficha) puede borrarse al cambiar de vista; "cliente_ficha" persiste
+    st.session_state["sim_cliente"] = st.session_state["cliente_ficha"] = elegido
     soltar("k_tabla")
     st.switch_page("paginas/simulador.py")

@@ -15,9 +15,10 @@ st.header("Efecto de las variables")
 st.caption("Cómo responde el modelo cuando cambia una sola cosa del cliente, calculado en vivo con "
             "`POST /predecir`.")
 
-def usar_cliente_de_la_ficha():
-    """Toma como base las variables del cliente abierto en la ficha (customer_360 con Athena)."""
-    fila_cliente = datos.cliente(st.session_state["sim_cliente"]).df
+def usar_cliente_de_la_ficha(customer_id):
+    """Toma como base las variables del cliente abierto en la ficha (customer_360 con Athena).
+    Recibe el id como argumento: "sim_cliente" (clave de un control de la ficha) ya no existe en esta vista."""
+    fila_cliente = datos.cliente(customer_id).df
     if not fila_cliente.empty:
         c = fila_cliente.iloc[0]
         st.session_state["ef_pedidos"] = int(c["summary_total_orders"])
@@ -30,9 +31,10 @@ with st.container(border=True):
     cab, boton = st.columns([3, 1], vertical_alignment="center")
     cab.markdown("**Cliente base** (los demás valores quedan fijos mientras se mueve uno)"
                  + (f" · tomado del {st.session_state['ef_origen']}" if st.session_state.get("ef_origen") else ""))
-    if "sim_cliente" in st.session_state:
-        boton.button(f"Usar el cliente {st.session_state['sim_cliente']} de la ficha", width="stretch",
-                     on_click=usar_cliente_de_la_ficha, icon=":material/person:")
+    if "cliente_ficha" in st.session_state:
+        cliente_ficha = st.session_state["cliente_ficha"]
+        boton.button(f"Usar el cliente {cliente_ficha} de la ficha", width="stretch",
+                     on_click=usar_cliente_de_la_ficha, args=(cliente_ficha,), icon=":material/person:")
     c1, c2, c3 = st.columns(3)
     for clave, inicial in {"ef_pedidos": 20, "ef_devoluciones": 3, "ef_valor": 6_000}.items():
         st.session_state.setdefault(clave, inicial)

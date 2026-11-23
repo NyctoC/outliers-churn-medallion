@@ -26,8 +26,11 @@ st.caption("Por qué un cliente está en riesgo, cuánto valor se perdería, qu�
 # ---------------------------------------------------------------------------------------------------------------
 # 1. Elegir el cliente
 # ---------------------------------------------------------------------------------------------------------------
+# "sim_cliente" es la clave del campo de texto: Streamlit la borra al cambiar de vista (limpia el estado de los
+# controles que no se dibujan). Por eso el cliente abierto se guarda también en "cliente_ficha", que persiste y
+# usan la vista 3 y el regreso a esta vista.
 if "sim_cliente" not in st.session_state:
-    st.session_state["sim_cliente"] = 1340006
+    st.session_state["sim_cliente"] = st.session_state.get("cliente_ficha", 1340006)
 
 origen = st.segmented_control("¿Qué cliente?", ["Cliente existente", "Cliente nuevo (valores libres)"],
                               default="Cliente existente", key="sim_origen") or "Cliente existente"
@@ -44,6 +47,7 @@ if origen == "Cliente existente":
     st.number_input("…o escribe un customer_id (de 1.000.001 a 1.500.000)", 1_000_001, 1_500_000, step=1,
                     key="sim_cliente")
     cid = int(st.session_state["sim_cliente"])
+    st.session_state["cliente_ficha"] = cid
     try:
         consulta = datos.cliente(cid)
         lote = api.buscar_cliente(cid)
